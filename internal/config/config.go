@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"time"
 
 	"github.com/caarlos0/env/v9"
 	"github.com/joho/godotenv"
@@ -17,6 +18,12 @@ type Config struct {
 	LogLevel       string `env:"LOG_LEVEL" envDefault:"info"`
 	JWTSecret      string `env:"JWT_SECRET,secret"` // For session tokens
 	ServerShutdownTimeoutSeconds int `env:"SERVER_SHUTDOWN_TIMEOUT_SECONDS" envDefault:"10"`
+	// Database Connection Pool Settings
+	DBMaxConns         int           `env:"DB_MAX_CONNS" envDefault:"50"`
+	DBMinConns         int           `env:"DB_MIN_CONNS" envDefault:"10"`
+	DBMaxConnLifetime  time.Duration `env:"DB_MAX_CONN_LIFETIME" envDefault:"5m"`
+	DBMaxConnIdleTime  time.Duration `env:"DB_MAX_CONN_IDLE_TIME" envDefault:"1m"`
+	DBHealthCheckPeriod time.Duration `env:"DB_HEALTH_CHECK_PERIOD" envDefault:"1m"`
 }
 
 // LoadConfig loads configuration from environment variables.

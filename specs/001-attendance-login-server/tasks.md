@@ -87,14 +87,14 @@ description: "Task list template for feature implementation"
 
 ### Tests for User Story 2 (MANDATORY per Constitution) ⚠️
 
-- [ ] T020 [P] [US2] Create concurrent load test script in tests/load/concurrent_login_test.go
+- [x] T020 [P] [US2] Create concurrent load test script in tests/load/concurrent_login_test.go
 
 ### Implementation for User Story 2
 
-- [ ] T021 [US2] Optimize PGX connection pool settings (MaxConns) in internal/config/db_config.go
-- [ ] T022 [US2] Implement context cancellation/timeout handling in internal/handler/grpc_handler.go
-- [ ] T023 [US2] Add indexes for attendance queries in migrations/003_add_indexes.up.sql
-- [ ] T024 [US2] Implement connection draining/graceful shutdown in cmd/server/main.go
+- [x] T021 [US2] Optimize PGX connection pool settings (MaxConns) in internal/config/db_config.go
+- [x] T022 [US2] Implement context cancellation/timeout handling in internal/handler/grpc_handler.go
+- [x] T023 [US2] Add indexes for attendance queries in migrations/003_add_indexes.up.sql
+- [x] T024 [US2] Implement connection draining/graceful shutdown in cmd/server/main.go
 
 **Checkpoint**: System handles high concurrency loads
 
