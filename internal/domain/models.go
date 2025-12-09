@@ -23,6 +23,9 @@ const (
 	StatusLate    AttendanceStatus = "LATE"
 )
 
+// ErrNotFound is returned when a requested entity is not found.
+var ErrNotFound = fmt.Errorf("entity not found")
+
 // AttendanceRecord represents a single login event.
 type AttendanceRecord struct {
 	ID          uuid.UUID

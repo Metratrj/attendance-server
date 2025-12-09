@@ -66,14 +66,14 @@ description: "Task list template for feature implementation"
 
 ### Implementation for User Story 1
 
-- [ ] T013 [P] [US1] Implement Password Hashing utility (Argon2) in pkg/util/hash.go
-- [ ] T014 [US1] Implement StudentRepository (Find, Verify) in internal/repository/student_repo.go
-- [ ] T015 [US1] Implement AttendanceRepository (Create) in internal/repository/attendance_repo.go
-- [ ] T015a [US1] Implement ConfigRepository (GetLateCutoff) in internal/repository/config_repo.go
-- [ ] T016 [US1] Implement AuthService (Login logic, use ConfigRepo) in internal/service/auth_service.go
-- [ ] T017 [US1] Implement gRPC Login Handler in internal/handler/grpc_handler.go
-- [ ] T018 [US1] Add validation for LoginRequest (including complex password & common password check) in internal/handler/validation.go
-- [ ] T019 [US1] Update SQL migration to include AttendanceRecords table in migrations/002_create_attendance.up.sql
+- [x] T013 [P] [US1] Implement Password Hashing utility (Argon2) in pkg/util/hash.go
+- [x] T014 [US1] Implement StudentRepository (Find, Verify) in internal/repository/student_repo.go
+- [x] T015 [US1] Implement AttendanceRepository (Create) in internal/repository/attendance_repo.go
+- [x] T015a [US1] Implement ConfigRepository (GetLateCutoff) in internal/repository/config_repo.go
+- [x] T016 [US1] Implement AuthService (Login logic, use ConfigRepo) in internal/service/auth_service.go
+- [x] T017 [US1] Implement gRPC Login Handler in internal/handler/grpc_handler.go
+- [x] T018 [US1] Add validation for LoginRequest (including complex password & common password check) in internal/handler/validation.go
+- [x] T019 [US1] Update SQL migration to include AttendanceRecords table in migrations/002_create_attendance.up.sql
 
 **Checkpoint**: At this point, User Story 1 should be fully functional and testable independently
 

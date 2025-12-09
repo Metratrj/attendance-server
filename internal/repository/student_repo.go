@@ -3,8 +3,11 @@ package repository
 import (
 	"context"
 	"fmt"
+	"time"
+
 	"github.com/metratrj/attendance-server/internal/domain"
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -20,18 +23,62 @@ func NewStudentRepo(db *pgxpool.Pool) *StudentRepo {
 
 // FindByID finds a student by their ID.
 func (r *StudentRepo) FindByID(ctx context.Context, id uuid.UUID) (*domain.Student, error) {
-	// TODO: Implement actual database query
-	return nil, fmt.Errorf("not implemented")
+	student := &domain.Student{}
+	query := `SELECT id, username, password_hash, created_at, updated_at FROM students WHERE id = $1`
+	err := r.db.QueryRow(ctx, query, id).Scan(
+		&student.ID,
+		&student.Username,
+		&student.PasswordHash,
+		&student.CreatedAt,
+		&student.UpdatedAt,
+	)
+	if err != nil {
+		if err == pgx.ErrNoRows {
+			return nil, domain.ErrNotFound
+		}
+		return nil, fmt.Errorf("failed to find student by ID: %w", err)
+	}
+	return student, nil
 }
 
 // FindByUsername finds a student by their username.
 func (r *StudentRepo) FindByUsername(ctx context.Context, username string) (*domain.Student, error) {
-	// TODO: Implement actual database query
-	return nil, fmt.Errorf("not implemented")
+	student := &domain.Student{}
+	query := `SELECT id, username, password_hash, created_at, updated_at FROM students WHERE username = $1`
+	err := r.db.QueryRow(ctx, query, username).Scan(
+		&student.ID,
+		&student.Username,
+		&student.PasswordHash,
+		&student.CreatedAt,
+		&student.UpdatedAt,
+	)
+	if err != nil {
+		if err == pgx.ErrNoRows {
+			return nil, domain.ErrNotFound
+		}
+		return nil, fmt.Errorf("failed to find student by username: %w", err)
+	}
+	return student, nil
 }
 
-// Save saves a student record.
+// Save saves a student record. If ID is empty, it inserts a new record, otherwise it updates.
 func (r *StudentRepo) Save(ctx context.Context, student *domain.Student) error {
-	// TODO: Implement actual database insert/update
-	return fmt.Errorf("not implemented")
+	if student.ID == uuid.Nil {
+		student.ID = uuid.New()
+		student.CreatedAt = time.Now()
+		student.UpdatedAt = time.Now()
+		query := `INSERT INTO students (id, username, password_hash, created_at, updated_at) VALUES ($1, $2, $3, $4, $5)`
+		_, err := r.db.Exec(ctx, query, student.ID, student.Username, student.PasswordHash, student.CreatedAt, student.UpdatedAt)
+		if err != nil {
+			return fmt.Errorf("failed to insert student: %w", err)
+		}
+	} else {
+		student.UpdatedAt = time.Now()
+		query := `UPDATE students SET username = $2, password_hash = $3, updated_at = $4 WHERE id = $1`
+		_, err := r.db.Exec(ctx, query, student.ID, student.Username, student.PasswordHash, student.UpdatedAt)
+		if err != nil {
+			return fmt.Errorf("failed to update student: %w", err)
+		}
+	}
+	return nil
 }

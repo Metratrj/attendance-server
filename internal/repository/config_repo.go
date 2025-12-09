@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/metratrj/attendance-server/internal/domain"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -21,6 +22,20 @@ func NewConfigRepo(db *pgxpool.Pool) *ConfigRepo {
 
 // GetLateCutoffForDate retrieves the DailyConfiguration for a specific date.
 func (r *ConfigRepo) GetLateCutoffForDate(ctx context.Context, date time.Time) (*domain.DailyConfiguration, error) {
-	// TODO: Implement actual database query
-	return nil, fmt.Errorf("not implemented")
+	config := &domain.DailyConfiguration{}
+	// Normalize date to YYYY-MM-DD for accurate comparison with DATE type in DB
+	normalizedDate := date.Format("2006-01-02")
+	query := `SELECT date, late_cutoff_time, created_at FROM daily_configurations WHERE date = $1`
+	err := r.db.QueryRow(ctx, query, normalizedDate).Scan(
+		&config.Date,
+		&config.LateCutoffTime,
+		&config.CreatedAt,
+	)
+	if err != nil {
+		if err == pgx.ErrNoRows {
+			return nil, domain.ErrNotFound
+		}
+		return nil, fmt.Errorf("failed to get late cutoff for date %s: %w", normalizedDate, err)
+	}
+	return config, nil
 }
