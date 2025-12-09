@@ -1,0 +1,60 @@
+run:
+  timeout: 5m
+  issues-exit-code: 1
+  tests: true
+  skip-dirs:
+    - pkg/protocol # Generated code
+
+linters-settings:
+  govet:
+    enable-all: true
+  gofmt:
+    simplify: true
+  golint:
+    min-confidence: 0.8
+  misspell:
+    locale: US
+  unused:
+    check-exported: false
+  staticcheck:
+    checks: ["all", "-SA1019"] # SA1019 for deprecated functions/types, can be noisy
+
+linters:
+  disable-all: true
+  enable:
+    - bodyclose
+    - deadcode
+    - errcheck
+    - goconst
+    - gocritic
+    - gofmt
+    - goimports
+    - golint
+    - gomodguard
+    - gosec
+    - gosimple
+    - govet
+    - ineffassign
+    - misspell
+    - nakedret
+    - revive
+    - staticcheck
+    - structcheck
+    - stylecheck
+    - typecheck
+    - unconvert
+    - unparam
+    - unused
+    - varcheck
+    - whitespace
+    - wsl
+
+issues:
+  exclude-use-default: false
+  max-per-linter: 0
+  max-issues-per-file: 0
+  exclude:
+    - "SA9003: empty branch in if statement" # Often used for early exits
+    - "ST1000: at least one file in a package should have a package comment" # Not strictly necessary for internal packages
+    - "U1000: unused" # Can be too noisy, prefer `unused` linter to check for exported
+    - "Error return value of . (Close|Write|Flush|Sync|CloseAndRecycle|Shutdown|Stop) is not checked" # Handled by defer or specific error handling

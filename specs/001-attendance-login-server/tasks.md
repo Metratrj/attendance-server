@@ -26,9 +26,9 @@ description: "Task list template for feature implementation"
 
 **Purpose**: Project initialization and basic structure
 
-- [ ] T001 Create project structure (cmd/, internal/, pkg/) per plan.md
-- [ ] T002 Initialize Go project with `go mod init` and dependencies (pgx, grpc, slog, argon2)
-- [ ] T003 [P] Configure linting (golangci-lint) and formatting tools
+- [x] T001 Create project structure (cmd/, internal/, pkg/) per plan.md
+- [x] T002 Initialize Go project with `go mod init` and dependencies (pgx, grpc, slog, argon2)
+- [x] T003 [P] Configure linting (golangci-lint) and formatting tools
 
 ---
 
@@ -38,13 +38,13 @@ description: "Task list template for feature implementation"
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T004 Setup database schema migration framework (golang-migrate) in internal/repository/db.go
-- [ ] T005 [P] Implement configuration loading (env/godotenv) in internal/config/config.go
-- [ ] T006 [P] Setup structured logging (log/slog) in internal/logging/logger.go
-- [ ] T007 Create base database connection logic (pgx pool) in internal/repository/postgres.go
-- [ ] T008 [P] Generate gRPC code from contracts/attendance.proto to pkg/protocol/v1/attendance.pb.go
-- [ ] T009 [P] Create initial SQL migration for Students table in migrations/001_create_students.up.sql
-- [ ] T009a [P] Create SQL migration for DailyConfigurations table in migrations/001a_create_configs.up.sql
+- [x] T004 Setup database schema migration framework (golang-migrate) in internal/repository/db.go
+- [x] T005 [P] Implement configuration loading (env/godotenv) in internal/config/config.go
+- [x] T006 [P] Setup structured logging (log/slog) in internal/logging/logger.go
+- [x] T007 Create base database connection logic (pgx pool) in internal/repository/postgres.go
+- [x] T008 [P] Generate gRPC code from contracts/attendance.proto to pkg/protocol/v1/attendance.pb.go
+- [x] T009 [P] Create initial SQL migration for Students table in migrations/001_create_students.up.sql
+- [x] T009a [P] Create SQL migration for DailyConfigurations table in migrations/001a_create_configs.up.sql
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
 
@@ -60,9 +60,9 @@ description: "Task list template for feature implementation"
 
 > **NOTE: Write these tests FIRST, ensure they FAIL before implementation**
 
-- [ ] T010 [P] [US1] Create unit tests for Password Hashing in tests/unit/hash_test.go
-- [ ] T011 [P] [US1] Create integration test for Login RPC in tests/integration/login_test.go
-- [ ] T012 [P] [US1] Create repository integration tests for Student/Attendance ops in tests/integration/repository_test.go
+- [x] T010 [P] [US1] Create unit tests for Password Hashing in tests/unit/hash_test.go
+- [x] T011 [P] [US1] Create integration test for Login RPC in tests/integration/login_test.go
+- [x] T012 [P] [US1] Create repository integration tests for Student/Attendance ops in tests/integration/repository_test.go
 
 ### Implementation for User Story 1
 

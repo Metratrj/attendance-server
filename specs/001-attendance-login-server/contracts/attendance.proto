@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package attendance.v1;
 
-option go_package = "github.com/myorg/attendance-server/pkg/protocol/v1;attendancev1";
+option go_package = "github.com/metratrj/attendance-server/pkg/protocol/v1;attendancev1";
 
 // AttendanceService handles authentication and attendance recording.
 service AttendanceService {
