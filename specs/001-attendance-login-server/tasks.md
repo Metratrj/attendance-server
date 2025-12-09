@@ -44,6 +44,7 @@ description: "Task list template for feature implementation"
 - [ ] T007 Create base database connection logic (pgx pool) in internal/repository/postgres.go
 - [ ] T008 [P] Generate gRPC code from contracts/attendance.proto to pkg/protocol/v1/attendance.pb.go
 - [ ] T009 [P] Create initial SQL migration for Students table in migrations/001_create_students.up.sql
+- [ ] T009a [P] Create SQL migration for DailyConfigurations table in migrations/001a_create_configs.up.sql
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
 
@@ -68,9 +69,10 @@ description: "Task list template for feature implementation"
 - [ ] T013 [P] [US1] Implement Password Hashing utility (Argon2) in pkg/util/hash.go
 - [ ] T014 [US1] Implement StudentRepository (Find, Verify) in internal/repository/student_repo.go
 - [ ] T015 [US1] Implement AttendanceRepository (Create) in internal/repository/attendance_repo.go
-- [ ] T016 [US1] Implement AuthService (Login logic) in internal/service/auth_service.go
+- [ ] T015a [US1] Implement ConfigRepository (GetLateCutoff) in internal/repository/config_repo.go
+- [ ] T016 [US1] Implement AuthService (Login logic, use ConfigRepo) in internal/service/auth_service.go
 - [ ] T017 [US1] Implement gRPC Login Handler in internal/handler/grpc_handler.go
-- [ ] T018 [US1] Add basic validation for LoginRequest in internal/handler/validation.go
+- [ ] T018 [US1] Add validation for LoginRequest (including complex password & common password check) in internal/handler/validation.go
 - [ ] T019 [US1] Update SQL migration to include AttendanceRecords table in migrations/002_create_attendance.up.sql
 
 **Checkpoint**: At this point, User Story 1 should be fully functional and testable independently
