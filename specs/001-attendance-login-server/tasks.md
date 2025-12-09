@@ -62,7 +62,8 @@ description: "Task list template for feature implementation"
 
 - [x] T010 [P] [US1] Create unit tests for Password Hashing in tests/unit/hash_test.go
 - [x] T011 [P] [US1] Create integration test for Login RPC in tests/integration/login_test.go
-- [x] T012 [P] [US1] Create repository integration tests for Student/Attendance ops in tests/integration/repository_test.go
+- [x] T012 [P] [US1] Create repository integration tests for Student/Attendance ops in
+  tests/integration/repository_test.go
 
 ### Implementation for User Story 1
 
@@ -72,7 +73,8 @@ description: "Task list template for feature implementation"
 - [x] T015a [US1] Implement ConfigRepository (GetLateCutoff) in internal/repository/config_repo.go
 - [x] T016 [US1] Implement AuthService (Login logic, use ConfigRepo) in internal/service/auth_service.go
 - [x] T017 [US1] Implement gRPC Login Handler in internal/handler/grpc_handler.go
-- [x] T018 [US1] Add validation for LoginRequest (including complex password & common password check) in internal/handler/validation.go
+- [x] T018 [US1] Add validation for LoginRequest (including complex password & common password check) in
+  internal/handler/validation.go
 - [x] T019 [US1] Update SQL migration to include AttendanceRecords table in migrations/002_create_attendance.up.sql
 
 **Checkpoint**: At this point, User Story 1 should be fully functional and testable independently
@@ -118,12 +120,14 @@ description: "Task list template for feature implementation"
 - **Setup (Phase 1)**: No dependencies - can start immediately
 - **Foundational (Phase 2)**: Depends on Setup completion - BLOCKS all user stories
 - **User Story 1 (P1)**: Depends on Foundational phase completion
-- **User Story 2 (P2)**: Depends on Foundational phase completion (can run after US1 or in parallel if carefully managed, but US1 logic needed for load testing)
+- **User Story 2 (P2)**: Depends on Foundational phase completion (can run after US1 or in parallel if carefully
+  managed, but US1 logic needed for load testing)
 
 ### User Story Dependencies
 
 - **User Story 1 (P1)**: Core feature, depends on Schema/Auth foundations.
-- **User Story 2 (P2)**: Optimization phase, technically independent code but logically follows US1 implementation to test real paths.
+- **User Story 2 (P2)**: Optimization phase, technically independent code but logically follows US1 implementation to
+  test real paths.
 
 ### Within Each User Story
 

@@ -5,11 +5,12 @@ import (
 	"context"
 	"log/slog"
 
+	"strings"
+
 	"github.com/metratrj/attendance-server/internal/service"
 	v1 "github.com/metratrj/attendance-server/pkg/protocol/v1"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
-	"strings"
 )
 
 // GRPCHandler implements the attendancev1.AttendanceServiceServer interface

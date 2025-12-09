@@ -3,13 +3,14 @@ package load_test
 import (
 	"context"
 	"fmt"
-	"github.com/metratrj/attendance-server/pkg/protocol/v1"
-	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials/insecure"
 	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/metratrj/attendance-server/pkg/protocol/v1"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
 )
 
 const (
@@ -53,7 +54,7 @@ func TestConcurrentLogin(t *testing.T) {
 					Password: "SecurePassword123!",
 				}
 
-			resp, err := client.Login(ctx, req)
+				resp, err := client.Login(ctx, req)
 				if err != nil {
 					atomic.AddInt64(&failureCount, 1)
 					// t.Logf("User %d, Request %d failed: %v", userID, j, err) // Log failures if debugging

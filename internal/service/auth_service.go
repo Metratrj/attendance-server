@@ -7,9 +7,9 @@ import (
 	"log/slog"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/metratrj/attendance-server/internal/domain"
 	"github.com/metratrj/attendance-server/pkg/util"
-	"github.com/google/uuid"
 )
 
 // AuthService provides authentication and attendance-related business logic.
@@ -104,7 +104,7 @@ func (s *AuthService) Login(ctx context.Context, username, password string) (str
 
 	// 4. Save attendance record
 	// Generate a new UUID for the session token for audit purposes, or use a proper JWT.
-	sessionToken := uuid.New().String() 
+	sessionToken := uuid.New().String()
 	record := &domain.AttendanceRecord{
 		StudentID:    student.ID,
 		LoginTime:    loginTimeUTC,

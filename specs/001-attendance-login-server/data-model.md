@@ -5,20 +5,27 @@
 ### Entities
 
 #### Student
+
 Represents a student authorized to log in.
+
 - **Identity**: Unique `ID` (UUID) and `Username`.
 - **Security**: Stores `PasswordHash` (not plain text).
 - **Audit**: `CreatedAt`, `UpdatedAt`.
 
 #### AttendanceRecord
+
 Represents a single login event.
+
 - **Identity**: Unique `ID` (UUID).
 - **Association**: Linked to `Student` via `StudentID`.
 - **Data**: `LoginTime` (Timestamp), `Status` (Enum: Present, Late).
-- **Metadata**: `IsReLogin` (Boolean) - true if student already had a record for this day. `SessionToken` (Hash/ID) - for audit correlation.
+- **Metadata**: `IsReLogin` (Boolean) - true if student already had a record for this day. `SessionToken` (Hash/ID) -
+  for audit correlation.
 
 #### DailyConfiguration
+
 Configuration for attendance rules per day.
+
 - **Identity**: `Date` (Date - PK).
 - **Rules**: `LateCutoffTime` (TimeWithTimeZone).
 

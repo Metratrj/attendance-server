@@ -88,7 +88,7 @@ func main() {
 		if err := grpcServer.Serve(lis); err != nil {
 			logger.Error("gRPC server failed to serve", "error", err)
 			// Non-graceful exit if server fails to start or encounters a fatal error
-			os.Exit(1) 
+			os.Exit(1)
 		}
 	}()
 

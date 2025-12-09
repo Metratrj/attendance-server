@@ -17,7 +17,7 @@ linters-settings:
   unused:
     check-exported: false
   staticcheck:
-    checks: ["all", "-SA1019"] # SA1019 for deprecated functions/types, can be noisy
+    checks: [ "all", "-SA1019" ] # SA1019 for deprecated functions/types, can be noisy
 
 linters:
   disable-all: true

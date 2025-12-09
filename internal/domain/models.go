@@ -30,18 +30,18 @@ var ErrNotFound = fmt.Errorf("entity not found")
 
 // AttendanceRecord represents a single login event.
 type AttendanceRecord struct {
-	ID          uuid.UUID
-	StudentID   uuid.UUID
-	LoginTime   time.Time
-	Status      AttendanceStatus // Whether the student was Present or Late.
-	IsReLogin   bool             // True if this is a subsequent login for the same student on the same day.
+	ID           uuid.UUID
+	StudentID    uuid.UUID
+	LoginTime    time.Time
+	Status       AttendanceStatus // Whether the student was Present or Late.
+	IsReLogin    bool             // True if this is a subsequent login for the same student on the same day.
 	SessionToken string           // The session token issued upon successful login, for audit correlation.
-	CreatedAt   time.Time
+	CreatedAt    time.Time
 }
 
 // DailyConfiguration holds rules for a specific date, e.g., the late cutoff time.
 type DailyConfiguration struct {
-	Date         time.Time // The specific date this configuration applies to (YYYY-MM-DD).
+	Date           time.Time // The specific date this configuration applies to (YYYY-MM-DD).
 	LateCutoffTime time.Time // The time of day after which logins are marked as "Late".
-	CreatedAt    time.Time
+	CreatedAt      time.Time
 }

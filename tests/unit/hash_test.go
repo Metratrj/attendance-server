@@ -1,10 +1,11 @@
 package util_test
 
 import (
+	"testing"
+
+	"github.com/metratrj/attendance-server/pkg/util"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"github.com/metratrj/attendance-server/pkg/util"
-	"testing"
 )
 
 func TestGenerateAndComparePasswordHash(t *testing.T) {

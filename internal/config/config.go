@@ -16,19 +16,19 @@ import (
 // overridden by a .env file.
 type Config struct {
 	AppEnv string `env:"APP_ENV" envDefault:"development"` // Application environment (e.g., development, production)
-	Port   int    `env:"PORT" envDefault:"50051"`        // Port for the gRPC server to listen on
+	Port   int    `env:"PORT" envDefault:"50051"`          // Port for the gRPC server to listen on
 
-	DatabaseURL string `env:"DATABASE_URL"` // PostgreSQL connection string
+	DatabaseURL string `env:"DATABASE_URL"`                // PostgreSQL connection string
 	LogLevel    string `env:"LOG_LEVEL" envDefault:"info"` // Logging level (debug, info, warn, error)
 
-	JWTSecret string `env:"JWT_SECRET"` // Secret key for signing JWTs (session tokens)
-	ServerShutdownTimeoutSeconds int `env:"SERVER_SHUTDOWN_TIMEOUT_SECONDS" envDefault:"10"` // Timeout for graceful server shutdown
+	JWTSecret                    string `env:"JWT_SECRET"`                                      // Secret key for signing JWTs (session tokens)
+	ServerShutdownTimeoutSeconds int    `env:"SERVER_SHUTDOWN_TIMEOUT_SECONDS" envDefault:"10"` // Timeout for graceful server shutdown
 
 	// Database Connection Pool Settings for pgxpool
-	DBMaxConns        int           `env:"DB_MAX_CONNS" envDefault:"50"`          // Maximum number of open connections to the database
-	DBMinConns        int           `env:"DB_MIN_CONNS" envDefault:"10"`          // Minimum number of open connections to the database
-	DBMaxConnLifetime time.Duration `env:"DB_MAX_CONN_LIFETIME" envDefault:"5m"`  // Maximum duration a connection can be open
-	DBMaxConnIdleTime time.Duration `env:"DB_MAX_CONN_IDLE_TIME" envDefault:"1m"` // Maximum duration an idle connection will be kept alive
+	DBMaxConns          int           `env:"DB_MAX_CONNS" envDefault:"50"`           // Maximum number of open connections to the database
+	DBMinConns          int           `env:"DB_MIN_CONNS" envDefault:"10"`           // Minimum number of open connections to the database
+	DBMaxConnLifetime   time.Duration `env:"DB_MAX_CONN_LIFETIME" envDefault:"5m"`   // Maximum duration a connection can be open
+	DBMaxConnIdleTime   time.Duration `env:"DB_MAX_CONN_IDLE_TIME" envDefault:"1m"`  // Maximum duration an idle connection will be kept alive
 	DBHealthCheckPeriod time.Duration `env:"DB_HEALTH_CHECK_PERIOD" envDefault:"1m"` // Period for checking the health of idle connections
 }
 

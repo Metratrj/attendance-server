@@ -3,11 +3,12 @@ package integration_test
 import (
 	"context"
 	"fmt"
+	"testing"
+	"time"
+
 	"github.com/metratrj/attendance-server/pkg/protocol/v1"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
-	"testing"
-	"time"
 )
 
 const (
@@ -26,7 +27,7 @@ func TestLoginRPC_Integration(t *testing.T) {
 	defer conn.Close()
 
 	client := attendancev1.NewAttendanceServiceClient(conn)
-	
+
 	// Ensure a test user exists for these tests
 	// In a real scenario, this would involve a test setup utility to provision users
 	// For now, assume "testuser" with "SecurePassword123!" already exists in the test DB
@@ -107,7 +108,7 @@ func TestLoginRPC_Integration(t *testing.T) {
 		if !resp.GetSuccess() {
 			t.Errorf("Second login with valid credentials unexpectedly failed. Response: %+v", resp)
 		}
-		
+
 		// To truly validate IsReLogin, we'd query the DB directly,
 		// but since the gRPC response doesn't contain it, we can't assert it here.
 		// The `repository_test.go` will test the `FindLatestByStudentIDForDate` to ensure correct `IsReLogin` logic.

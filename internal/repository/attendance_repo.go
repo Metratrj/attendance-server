@@ -6,10 +6,10 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/metratrj/attendance-server/internal/domain"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/metratrj/attendance-server/internal/domain"
 )
 
 // AttendanceRepo implements domain.AttendanceRepository for PostgreSQL.

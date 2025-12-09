@@ -3,10 +3,11 @@ package repository
 
 import (
 	"fmt"
+	"log/slog"
+
 	"github.com/golang-migrate/migrate/v4"
 	_ "github.com/golang-migrate/migrate/v4/database/postgres" // PostgreSQL driver for migrate
-	_ "github.com/golang-migrate/migrate/v4/source/file"     // File source for migrations
-	"log/slog"
+	_ "github.com/golang-migrate/migrate/v4/source/file"       // File source for migrations
 )
 
 // RunMigrations applies database migrations from the "migrations" directory.
