@@ -18,10 +18,10 @@ type Config struct {
 	AppEnv string `env:"APP_ENV" envDefault:"development"` // Application environment (e.g., development, production)
 	Port   int    `env:"PORT" envDefault:"50051"`        // Port for the gRPC server to listen on
 
-	DatabaseURL string `env:"DATABASE_URL,secret"` // PostgreSQL connection string
+	DatabaseURL string `env:"DATABASE_URL"` // PostgreSQL connection string
 	LogLevel    string `env:"LOG_LEVEL" envDefault:"info"` // Logging level (debug, info, warn, error)
 
-	JWTSecret string `env:"JWT_SECRET,secret"` // Secret key for signing JWTs (session tokens)
+	JWTSecret string `env:"JWT_SECRET"` // Secret key for signing JWTs (session tokens)
 	ServerShutdownTimeoutSeconds int `env:"SERVER_SHUTDOWN_TIMEOUT_SECONDS" envDefault:"10"` // Timeout for graceful server shutdown
 
 	// Database Connection Pool Settings for pgxpool

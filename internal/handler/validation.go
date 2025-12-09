@@ -3,7 +3,7 @@ package handler
 
 import (
 	"fmt"
-	"github.com/metratrj/attendance-server/pkg/protocol/v1"
+	v1 "github.com/metratrj/attendance-server/pkg/protocol/v1"
 	"strings"
 	// For password complexity check, you might integrate a library like 'go-password-validator'
 	// For common password check, you'd need a dictionary or service.

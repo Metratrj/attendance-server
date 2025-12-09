@@ -6,14 +6,14 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/metratrj/attendance-server/internal/config"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/metratrj/attendance-server/internal/config"
 )
 
 // PostgresDB represents the PostgreSQL database connection pool.
 type PostgresDB struct {
 	Pool *pgxpool.Pool // The underlying pgxpool.Pool instance.
-	log  *slog.Logger  // Logger for database-related operations.
+	Log  *slog.Logger  // Logger for database-related operations.
 }
 
 // NewPostgresPool initializes and returns a new PostgreSQL connection pool using pgxpool.
@@ -51,7 +51,7 @@ func NewPostgresPool(ctx context.Context, cfg *config.Config, logger *slog.Logge
 		"max_conn_lifetime", cfg.DBMaxConnLifetime,
 		"max_conn_idle_time", cfg.DBMaxConnIdleTime)
 
-	return &PostgresDB{Pool: pool, log: logger}, nil
+	return &PostgresDB{Pool: pool, Log: logger}, nil
 }
 
 // Close closes the database connection pool.
@@ -59,6 +59,6 @@ func NewPostgresPool(ctx context.Context, cfg *config.Config, logger *slog.Logge
 func (p *PostgresDB) Close() {
 	if p.Pool != nil {
 		p.Pool.Close()
-		p.log.Info("PostgreSQL connection pool closed")
+		p.Log.Info("PostgreSQL connection pool closed")
 	}
 }

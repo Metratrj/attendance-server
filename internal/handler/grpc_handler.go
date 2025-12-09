@@ -6,7 +6,7 @@ import (
 	"log/slog"
 
 	"github.com/metratrj/attendance-server/internal/service"
-	"github.com/metratrj/attendance-server/pkg/protocol/v1"
+	v1 "github.com/metratrj/attendance-server/pkg/protocol/v1"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )

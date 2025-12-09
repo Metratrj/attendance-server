@@ -2,18 +2,17 @@ package integration_test
 
 import (
 	"context"
-	"fmt"
 	"log/slog"
 	"os"
 	"testing"
 	"time"
 
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/metratrj/attendance-server/internal/domain"
 	"github.com/metratrj/attendance-server/internal/repository"
-	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 var (
@@ -28,8 +27,8 @@ func TestMain(m *testing.M) {
 	// Get database URL from environment
 	dbURL := os.Getenv("DATABASE_URL")
 	if dbURL == "" {
-		dbURL = "postgres://user:password@localhost:5432/test_db?sslmode=disable"
-		logger.Warn("DATABASE_URL not set, using default for integration tests: %s", dbURL)
+		dbURL = "postgres://postgres:Henning1998@localhost:5432/postgres?sslmode=disable"
+		logger.Warn("DATABASE_URL not set, using default for integration tests: %s")
 	}
 
 	// Run migrations and connect to the database
@@ -40,7 +39,7 @@ func TestMain(m *testing.M) {
 	// For integration tests, we need to ensure the test_db is created and clean.
 	// This part needs a separate test harness (e.g. Testcontainers)
 	// For now, we assume migrations are run and DB is ready externally or by a Testcontainers setup.
-	
+
 	// Create a raw pgxpool connection first for tests
 	config, err := pgxpool.ParseConfig(dbURL)
 	if err != nil {
@@ -52,7 +51,7 @@ func TestMain(m *testing.M) {
 		logger.Error("Failed to create test DB pool", "error", err)
 		os.Exit(1)
 	}
-	testDB = &repository.PostgresDB{Pool: pool, log: logger}
+	testDB = &repository.PostgresDB{Pool: pool, Log: logger}
 	defer testDB.Close()
 
 	if err = testDB.Pool.Ping(ctx); err != nil {
@@ -128,13 +127,13 @@ func TestAttendanceRepository_SaveAndFindLatest(t *testing.T) {
 	attendanceRepo := repository.NewAttendanceRepo(testDB.Pool)
 	loginTime := time.Now()
 	record := &domain.AttendanceRecord{
-		ID:          uuid.New(),
-		StudentID:   studentID,
-		LoginTime:   loginTime,
-		Status:      domain.StatusPresent,
-		IsReLogin:   false,
+		ID:           uuid.New(),
+		StudentID:    studentID,
+		LoginTime:    loginTime,
+		Status:       domain.StatusPresent,
+		IsReLogin:    false,
 		SessionToken: "testtoken123",
-		CreatedAt:   time.Now(),
+		CreatedAt:    time.Now(),
 	}
 
 	err = attendanceRepo.Save(ctx, record)

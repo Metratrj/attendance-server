@@ -18,7 +18,7 @@ import (
 	"github.com/metratrj/attendance-server/internal/logging"
 	"github.com/metratrj/attendance-server/internal/repository"
 	"github.com/metratrj/attendance-server/internal/service"
-	"github.com/metratrj/attendance-server/pkg/protocol/v1"
+	v1 "github.com/metratrj/attendance-server/pkg/protocol/v1"
 	"google.golang.org/grpc"
 )
 
@@ -101,7 +101,7 @@ func main() {
 
 	logger.Info("Shutting down gRPC server gracefully...")
 	// Create a context with a timeout for the graceful shutdown period
-	shutdownCtx, shutdownCancel := context.WithTimeout(context.Background(), time.Duration(cfg.ServerShutdownTimeoutSeconds)*time.Second)
+	_, shutdownCancel := context.WithTimeout(context.Background(), time.Duration(cfg.ServerShutdownTimeoutSeconds)*time.Second)
 	defer shutdownCancel() // Ensure context is cancelled
 
 	// gRPC server's GracefulStop waits for outstanding requests to finish
