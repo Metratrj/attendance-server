@@ -5,6 +5,7 @@ package main
 
 import (
 	"context"
+	"flag"
 	"fmt"
 	"log/slog"
 	"net"
@@ -20,9 +21,16 @@ import (
 	"github.com/metratrj/attendance-server/internal/service"
 	v1 "github.com/metratrj/attendance-server/pkg/protocol/v1"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials"
 )
 
 func main() {
+	var tlsCert string
+	var tlsKey string
+	flag.StringVar(&tlsCert, "tls-cert", "", "Path to TLS certificate file")
+	flag.StringVar(&tlsKey, "tls-key", "", "Path to TLS key file")
+	flag.Parse()
+
 	// Setup initial logger (can be configured more fully after config is loaded)
 	logger := logging.NewLogger("info", os.Stdout) // Default info level, outputs to stdout
 
@@ -70,7 +78,18 @@ func main() {
 	grpcHandler := handler.NewGRPCHandler(authService, logger)
 
 	// Create gRPC Server
-	grpcServer := grpc.NewServer()
+	var opts []grpc.ServerOption
+	if tlsCert != "" && tlsKey != "" {
+		creds, err := credentials.NewServerTLSFromFile(tlsCert, tlsKey)
+		if err != nil {
+			logger.Error("Failed to load TLS credentials", "error", err)
+			os.Exit(1)
+		}
+		opts = append(opts, grpc.Creds(creds))
+		logger.Info("TLS enabled", "cert", tlsCert, "key", tlsKey)
+	}
+
+	grpcServer := grpc.NewServer(opts...)
 	v1.RegisterAttendanceServiceServer(grpcServer, grpcHandler)
 
 	// Start listening for gRPC requests

@@ -19,3 +19,15 @@ go.work
 
 # Environment variables
 .env
+
+# .NET
+bin/
+obj/
+*.user
+*.suo
+packages/
+
+# Certificates
+certs/
+*.crt
+*.key
