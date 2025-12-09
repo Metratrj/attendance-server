@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package attendance.v1;
+
+option go_package = "github.com/myorg/attendance-server/pkg/protocol/v1;attendancev1";
+
+// AttendanceService handles authentication and attendance recording.
+service AttendanceService {
+  // Login authenticates a student and records their attendance.
+  rpc Login(LoginRequest) returns (LoginResponse);
+}
+
+message LoginRequest {
+  // The username of the student.
+  string username = 1;
+  // The password of the student.
+  string password = 2;
+}
+
+message LoginResponse {
+  // Indicates if the login and attendance recording were successful.
+  bool success = 1;
+  // A session token to be used for subsequent requests (if any).
+  string session_token = 2;
+}
