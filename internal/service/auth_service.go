@@ -94,14 +94,8 @@ func (s *AuthService) Login(ctx context.Context, username, password string) (str
 		}
 	} else {
 		// Compare current login time with the cutoff time for today
-		cutoffTime := config.LateCutoffTime // This is just a time.Time, need to combine with today's date
-		todayCutoff := time.Date(
-			loginTimeUTC.Year(), loginTimeUTC.Month(), loginTimeUTC.Day(),
-			cutoffTime.Hour(), cutoffTime.Minute(), cutoffTime.Second(), cutoffTime.Nanosecond(),
-			loginTimeUTC.Location(),
-		)
-
-		if loginTimeUTC.After(todayCutoff) {
+		// config.LateCutoffTime is now a full timestamp (date + time + offset) from the DB query
+		if loginTimeUTC.After(config.LateCutoffTime) {
 			attendanceStatus = domain.StatusLate
 		} else {
 			attendanceStatus = domain.StatusPresent
