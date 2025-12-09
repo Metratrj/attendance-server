@@ -1,3 +1,6 @@
+// Package main is the entry point for the Attendance Login Server application.
+// It initializes configuration, sets up logging, runs database migrations,
+// establishes database connections, and starts the gRPC server.
 package main
 
 import (
@@ -20,38 +23,40 @@ import (
 )
 
 func main() {
-	// Setup logger
-	logger := logging.NewLogger("info", os.Stdout) // Default info, will be overridden by config
+	// Setup initial logger (can be configured more fully after config is loaded)
+	logger := logging.NewLogger("info", os.Stdout) // Default info level, outputs to stdout
 
 	// Load configuration
 	cfg, err := config.LoadConfig(logger)
 	if err != nil {
-		logger.Error("Failed to load configuration", "error", err)
-		os.Exit(1)
+		logger.Error("Failed to load application configuration", "error", err)
+		os.Exit(1) // Exit if configuration cannot be loaded
 	}
 
-	// Override logger level if specified in config
+	// Re-initialize logger with level from config
 	logger = logging.NewLogger(cfg.LogLevel, os.Stdout)
-	slog.SetDefault(logger) // Ensure default logger also has correct level
+	slog.SetDefault(logger) // Ensure the default logger uses the configured level
 
 	logger.Info("Starting Attendance Login Server", "app_env", cfg.AppEnv, "port", cfg.Port)
 
 	// Database Migrations
+	// Ensure migrations are run before establishing a connection pool
 	if err := repository.RunMigrations(cfg.DatabaseURL, logger); err != nil {
 		logger.Error("Failed to run database migrations", "error", err)
 		os.Exit(1)
 	}
 
 	// Setup Database Pool
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel() // Ensure context is cancelled when main exits
+	// Use a context that can be cancelled for graceful shutdown of database operations
+	dbCtx, dbCancel := context.WithCancel(context.Background())
+	defer dbCancel() // Ensure context is cancelled when main exits
 
-	dbPool, err := repository.NewPostgresPool(ctx, cfg, logger)
+	dbPool, err := repository.NewPostgresPool(dbCtx, cfg, logger)
 	if err != nil {
 		logger.Error("Failed to connect to database", "error", err)
 		os.Exit(1)
 	}
-	defer dbPool.Close()
+	defer dbPool.Close() // Close the database pool when main exits
 
 	// Initialize Repositories
 	studentRepo := repository.NewStudentRepo(dbPool.Pool)
@@ -69,35 +74,42 @@ func main() {
 	v1.RegisterAttendanceServiceServer(grpcServer, grpcHandler)
 
 	// Start listening for gRPC requests
-	lis, err := net.Listen("tcp", fmt.Sprintf(":%d", cfg.Port))
+	listenAddress := fmt.Sprintf(":%d", cfg.Port)
+	lis, err := net.Listen("tcp", listenAddress)
 	if err != nil {
-		logger.Error("Failed to listen for gRPC", "error", err, "port", cfg.Port)
+		logger.Error("Failed to listen for gRPC", "error", err, "address", listenAddress)
 		os.Exit(1)
 	}
 
 	logger.Info("gRPC server listening", "address", lis.Addr().String())
 
-	// Graceful shutdown
-	stop := make(chan os.Signal, 1)
-	signal.Notify(stop, syscall.SIGINT, syscall.SIGTERM)
-
+	// Goroutine to serve gRPC requests
 	go func() {
 		if err := grpcServer.Serve(lis); err != nil {
 			logger.Error("gRPC server failed to serve", "error", err)
-			close(stop) // Signal shutdown on error
+			// Non-graceful exit if server fails to start or encounters a fatal error
+			os.Exit(1) 
 		}
 	}()
 
-	<-stop // Wait for OS signal
+	// Graceful shutdown mechanism
+	stop := make(chan os.Signal, 1)
+	// Listen for SIGINT (Ctrl+C) and SIGTERM (sent by `kill` or container orchestrators)
+	signal.Notify(stop, syscall.SIGINT, syscall.SIGTERM)
+
+	<-stop // Block until a signal is received
 
 	logger.Info("Shutting down gRPC server gracefully...")
+	// Create a context with a timeout for the graceful shutdown period
 	shutdownCtx, shutdownCancel := context.WithTimeout(context.Background(), time.Duration(cfg.ServerShutdownTimeoutSeconds)*time.Second)
-	defer shutdownCancel()
+	defer shutdownCancel() // Ensure context is cancelled
 
-	// Stop gRPC server (stops accepting new requests, waits for active requests to finish)
+	// gRPC server's GracefulStop waits for outstanding requests to finish
 	grpcServer.GracefulStop()
 	logger.Info("gRPC server stopped.")
 
-	// Perform any other cleanup here if necessary
+	// Perform any other cleanup here if necessary (e.g., waiting for background goroutines)
+	// dbPool.Close() is deferred, so it will be called automatically after this function exits.
+
 	logger.Info("Server shutdown complete.")
 }

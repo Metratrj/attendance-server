@@ -1,3 +1,4 @@
+// Package logging provides a structured logging utility for the application.
 package logging
 
 import (
@@ -8,7 +9,9 @@ import (
 )
 
 // NewLogger creates a new slog logger instance.
-// The log level is parsed from the provided string.
+// The log level is parsed from the provided string (e.g., "debug", "info", "warn", "error").
+// It configures the logger to output JSON format in production and text format in other environments.
+// It also sets the created logger as the default for the application.
 func NewLogger(logLevelStr string, output io.Writer) *slog.Logger {
 	var level slog.Level
 	switch strings.ToLower(logLevelStr) {
@@ -21,14 +24,15 @@ func NewLogger(logLevelStr string, output io.Writer) *slog.Logger {
 	case "error":
 		level = slog.LevelError
 	default:
-		level = slog.LevelInfo // Default to info
+		level = slog.LevelInfo // Default to info if invalid or unspecified
 	}
 
 	opts := &slog.HandlerOptions{
 		Level: level,
+		// AddSource: true, // Uncomment to include file and line number in logs
 	}
 
-	// Use JSON handler for production, Text handler for development
+	// Use JSON handler for production, Text handler for development (for readability)
 	var handler slog.Handler
 	if os.Getenv("APP_ENV") == "production" {
 		handler = slog.NewJSONHandler(output, opts)

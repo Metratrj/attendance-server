@@ -1,3 +1,4 @@
+// Package service contains the business logic for the attendance system.
 package service
 
 import (
@@ -17,10 +18,10 @@ type AuthService struct {
 	attendanceRepo domain.AttendanceRepository
 	configRepo     domain.ConfigRepository
 	logger         *slog.Logger
-	jwtSecret      string // From config, for token generation
+	jwtSecret      string // Used for generating session tokens (e.g., JWT)
 }
 
-// NewAuthService creates a new AuthService.
+// NewAuthService creates a new AuthService instance with the given repositories, logger, and JWT secret.
 func NewAuthService(
 	studentRepo domain.StudentRepository,
 	attendanceRepo domain.AttendanceRepository,
@@ -33,11 +34,13 @@ func NewAuthService(
 		attendanceRepo: attendanceRepo,
 		configRepo:     configRepo,
 		logger:         logger,
-		jwtSecret:      jwtSecret, // TODO: Implement actual JWT token generation
+		jwtSecret:      jwtSecret, // TODO: Implement actual JWT token generation using this secret
 	}
 }
 
 // Login performs student authentication and records attendance.
+// It returns a session token on successful login, or an error if authentication fails
+// or attendance cannot be recorded.
 func (s *AuthService) Login(ctx context.Context, username, password string) (string, error) {
 	// 1. Find student by username
 	student, err := s.studentRepo.FindByUsername(ctx, username)
@@ -62,12 +65,14 @@ func (s *AuthService) Login(ctx context.Context, username, password string) (str
 	}
 
 	// 3. Authentication successful, now record attendance
-	today := time.Now().UTC().Truncate(24 * time.Hour) // Truncate to start of day for comparison
+	loginTimeUTC := time.Now().UTC()
+	todayUTC := loginTimeUTC.Truncate(24 * time.Hour) // Truncate to start of day for comparison
+
 	var isReLogin bool
 	var attendanceStatus domain.AttendanceStatus
 
 	// Check for existing login today to determine isReLogin flag
-	latestRecord, err := s.attendanceRepo.FindLatestByStudentIDForDate(ctx, student.ID, today)
+	latestRecord, err := s.attendanceRepo.FindLatestByStudentIDForDate(ctx, student.ID, todayUTC)
 	if err != nil && err != domain.ErrNotFound {
 		s.logger.Error("Failed to find latest attendance record for student", "error", err, "student_id", student.ID)
 		return "", fmt.Errorf("failed to record attendance")
@@ -77,25 +82,26 @@ func (s *AuthService) Login(ctx context.Context, username, password string) (str
 	}
 
 	// Determine attendance status (Present vs. Late)
-	config, err := s.configRepo.GetLateCutoffForDate(ctx, today)
+	config, err := s.configRepo.GetLateCutoffForDate(ctx, todayUTC)
 	if err != nil {
 		if err == domain.ErrNotFound {
-			// No specific config for today, default to always present or a global default
-			s.logger.Warn("No daily configuration found for today, defaulting to Present status", "date", today)
+			// No specific config for today, default to always present
+			s.logger.Warn("No daily configuration found for today, defaulting to Present status", "date", todayUTC.Format("2006-01-02"))
 			attendanceStatus = domain.StatusPresent
 		} else {
-			s.logger.Error("Failed to get daily configuration", "error", err, "date", today)
+			s.logger.Error("Failed to get daily configuration", "error", err, "date", todayUTC.Format("2006-01-02"))
 			return "", fmt.Errorf("failed to determine attendance status")
 		}
 	} else {
 		// Compare current login time with the cutoff time for today
-		loginTime := time.Now().UTC()
-		cutoffTime := config.LateCutoffTime // This will be a time.Time, extract only time part.
-		// For accurate comparison, create a time.Time object for cutoff today
-		todayCutoff := time.Date(loginTime.Year(), loginTime.Month(), loginTime.Day(),
-			cutoffTime.Hour(), cutoffTime.Minute(), cutoffTime.Second(), cutoffTime.Nanosecond(), loginTime.Location())
+		cutoffTime := config.LateCutoffTime // This is just a time.Time, need to combine with today's date
+		todayCutoff := time.Date(
+			loginTimeUTC.Year(), loginTimeUTC.Month(), loginTimeUTC.Day(),
+			cutoffTime.Hour(), cutoffTime.Minute(), cutoffTime.Second(), cutoffTime.Nanosecond(),
+			loginTimeUTC.Location(),
+		)
 
-		if loginTime.After(todayCutoff) {
+		if loginTimeUTC.After(todayCutoff) {
 			attendanceStatus = domain.StatusLate
 		} else {
 			attendanceStatus = domain.StatusPresent
@@ -103,11 +109,11 @@ func (s *AuthService) Login(ctx context.Context, username, password string) (str
 	}
 
 	// 4. Save attendance record
-	// TODO: Replace with actual JWT token generation if needed, or a simple opaque token
-	sessionToken := uuid.New().String() // Placeholder for actual JWT/session token
+	// Generate a new UUID for the session token for audit purposes, or use a proper JWT.
+	sessionToken := uuid.New().String() 
 	record := &domain.AttendanceRecord{
 		StudentID:    student.ID,
-		LoginTime:    time.Now().UTC(),
+		LoginTime:    loginTimeUTC,
 		Status:       attendanceStatus,
 		IsReLogin:    isReLogin,
 		SessionToken: sessionToken,

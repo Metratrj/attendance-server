@@ -1,3 +1,4 @@
+// Package repository provides data access logic for various entities.
 package repository
 
 import (
@@ -16,12 +17,13 @@ type StudentRepo struct {
 	db *pgxpool.Pool
 }
 
-// NewStudentRepo creates a new StudentRepo.
+// NewStudentRepo creates a new StudentRepo with the given PostgreSQL connection pool.
 func NewStudentRepo(db *pgxpool.Pool) *StudentRepo {
 	return &StudentRepo{db: db}
 }
 
-// FindByID finds a student by their ID.
+// FindByID finds a student by their ID in the database.
+// Returns ErrNotFound if no student is found with the given ID.
 func (r *StudentRepo) FindByID(ctx context.Context, id uuid.UUID) (*domain.Student, error) {
 	student := &domain.Student{}
 	query := `SELECT id, username, password_hash, created_at, updated_at FROM students WHERE id = $1`
@@ -41,7 +43,8 @@ func (r *StudentRepo) FindByID(ctx context.Context, id uuid.UUID) (*domain.Stude
 	return student, nil
 }
 
-// FindByUsername finds a student by their username.
+// FindByUsername finds a student by their username in the database.
+// Returns ErrNotFound if no student is found with the given username.
 func (r *StudentRepo) FindByUsername(ctx context.Context, username string) (*domain.Student, error) {
 	student := &domain.Student{}
 	query := `SELECT id, username, password_hash, created_at, updated_at FROM students WHERE username = $1`
@@ -61,7 +64,9 @@ func (r *StudentRepo) FindByUsername(ctx context.Context, username string) (*dom
 	return student, nil
 }
 
-// Save saves a student record. If ID is empty, it inserts a new record, otherwise it updates.
+// Save persists a student record to the database.
+// If the student's ID is empty (uuid.Nil), it inserts a new record with a generated ID and timestamps.
+// Otherwise, it updates an existing record based on its ID, updating the 'updated_at' timestamp.
 func (r *StudentRepo) Save(ctx context.Context, student *domain.Student) error {
 	if student.ID == uuid.Nil {
 		student.ID = uuid.New()

@@ -1,3 +1,4 @@
+// Package util provides general utility functions.
 package util
 
 import (
@@ -11,6 +12,7 @@ import (
 
 // GeneratePasswordHash creates an Argon2id hash of the password.
 // It generates a new random salt for each hash.
+// The returned string is the full encoded hash, including parameters and salt.
 func GeneratePasswordHash(password string) (string, error) {
 	if password == "" {
 		return "", fmt.Errorf("password cannot be empty")
@@ -46,7 +48,8 @@ func GeneratePasswordHash(password string) (string, error) {
 }
 
 // ComparePasswordAndHash compares a plaintext password with a stored Argon2id hash.
-// It parses the salt and parameters from the stored hash string.
+// It parses the salt and parameters from the stored hash string to re-compute the hash
+// and performs a constant-time comparison.
 func ComparePasswordAndHash(password, encodedHash string) (bool, error) {
 	if password == "" {
 		return false, fmt.Errorf("password cannot be empty for comparison")
@@ -65,7 +68,7 @@ func ComparePasswordAndHash(password, encodedHash string) (bool, error) {
 	var version int
 	_, err := fmt.Sscanf(parts[2], "v=%d", &version)
 	if err != nil || version != argon2.Version {
-		return false, fmt.Errorf("unsupported argon2 version: %v", err)
+		return false, fmt.Errorf("unsupported argon2 version or parse error: %v", err)
 	}
 
 	var memory, time uint32
@@ -77,11 +80,11 @@ func ComparePasswordAndHash(password, encodedHash string) (bool, error) {
 
 	salt, err := base64.RawStdEncoding.DecodeString(parts[4])
 	if err != nil {
-		return false, fmt.Errorf("failed to decode salt: %w", err)
+		return false, fmt.Errorf("failed to decode salt from hash: %w", err)
 	}
 	hash, err := base64.RawStdEncoding.DecodeString(parts[5])
 	if err != nil {
-		return false, fmt.Errorf("failed to decode hash: %w", err)
+		return false, fmt.Errorf("failed to decode hash part: %w", err)
 	}
 
 	// Re-generate the hash with the provided password, extracted salt, and parameters

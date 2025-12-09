@@ -1,3 +1,4 @@
+// Package repository provides data access logic for various entities.
 package repository
 
 import (
@@ -15,12 +16,14 @@ type ConfigRepo struct {
 	db *pgxpool.Pool
 }
 
-// NewConfigRepo creates a new ConfigRepo.
+// NewConfigRepo creates a new ConfigRepo with the given PostgreSQL connection pool.
 func NewConfigRepo(db *pgxpool.Pool) *ConfigRepo {
 	return &ConfigRepo{db: db}
 }
 
-// GetLateCutoffForDate retrieves the DailyConfiguration for a specific date.
+// GetLateCutoffForDate retrieves the DailyConfiguration for a specific date from the database.
+// It normalizes the input date to YYYY-MM-DD for comparison with the DATE type in the DB.
+// Returns ErrNotFound if no configuration is found for the given date.
 func (r *ConfigRepo) GetLateCutoffForDate(ctx context.Context, date time.Time) (*domain.DailyConfiguration, error) {
 	config := &domain.DailyConfiguration{}
 	// Normalize date to YYYY-MM-DD for accurate comparison with DATE type in DB

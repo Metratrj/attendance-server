@@ -1,3 +1,4 @@
+// Package repository provides database migration functionalities.
 package repository
 
 import (
@@ -8,16 +9,19 @@ import (
 	"log/slog"
 )
 
-// RunMigrations applies database migrations.
+// RunMigrations applies database migrations from the "migrations" directory.
+// It uses the provided database URL to connect to the PostgreSQL database.
+// If there are no new migrations, it returns migrate.ErrNoChange.
 func RunMigrations(dbURL string, logger *slog.Logger) error {
 	m, err := migrate.New(
-		"file://migrations", // Path to your migration files
+		"file://migrations", // Path to your migration files relative to the executable
 		dbURL,
 	)
 	if err != nil {
 		return fmt.Errorf("failed to create migrate instance: %w", err)
 	}
 
+	// Apply migrations. If no change, it's not an error.
 	if err = m.Up(); err != nil && err != migrate.ErrNoChange {
 		return fmt.Errorf("failed to apply migrations: %w", err)
 	}

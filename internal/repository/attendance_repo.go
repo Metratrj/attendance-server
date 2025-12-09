@@ -1,3 +1,4 @@
+// Package repository provides data access logic for various entities.
 package repository
 
 import (
@@ -16,12 +17,13 @@ type AttendanceRepo struct {
 	db *pgxpool.Pool
 }
 
-// NewAttendanceRepo creates a new AttendanceRepo.
+// NewAttendanceRepo creates a new AttendanceRepo with the given PostgreSQL connection pool.
 func NewAttendanceRepo(db *pgxpool.Pool) *AttendanceRepo {
 	return &AttendanceRepo{db: db}
 }
 
-// Save saves an attendance record.
+// Save persists an attendance record to the database.
+// If the record's ID is empty (uuid.Nil), it generates a new UUID and sets the creation timestamp.
 func (r *AttendanceRepo) Save(ctx context.Context, record *domain.AttendanceRecord) error {
 	if record.ID == uuid.Nil {
 		record.ID = uuid.New()
@@ -36,7 +38,9 @@ func (r *AttendanceRepo) Save(ctx context.Context, record *domain.AttendanceReco
 }
 
 // FindLatestByStudentIDForDate finds the latest attendance record for a student on a given date.
-// The date parameter should typically be the start of the day (e.g., YYYY-MM-DD 00:00:00 UTC).
+// The `date` parameter should typically be the start of the day (e.g., YYYY-MM-DD 00:00:00 UTC)
+// and the query will consider records within that entire day.
+// Returns ErrNotFound if no record is found for the student on that date.
 func (r *AttendanceRepo) FindLatestByStudentIDForDate(ctx context.Context, studentID uuid.UUID, date time.Time) (*domain.AttendanceRecord, error) {
 	record := &domain.AttendanceRecord{}
 	// Query for records within the specified date range (start of day to end of day)
@@ -44,7 +48,7 @@ func (r *AttendanceRepo) FindLatestByStudentIDForDate(ctx context.Context, stude
 	query := `
 		SELECT id, student_id, login_time, status, is_relogin, session_token, created_at
 		FROM attendance_records
-		WHERE student_id = $1 AND login_time >= $2 AND login_time < $3 + interval '1 day'
+		WHERE student_id = $1 AND login_time >= $2 AND login_time < $2 + interval '1 day'
 		ORDER BY login_time DESC
 		LIMIT 1
 	`

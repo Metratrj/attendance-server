@@ -104,10 +104,10 @@ description: "Task list template for feature implementation"
 
 **Purpose**: Improvements that affect multiple user stories
 
-- [ ] T025 [P] Update README.md with setup and running instructions
-- [ ] T026 [P] Add detailed comments to public interfaces
-- [ ] T027 Run full security audit on password hashing implementation
-- [ ] T028 Validate "Duplicate Login" logic (re-login flag) implementation details
+- [x] T025 [P] Update README.md with setup and running instructions
+- [x] T026 [P] Add detailed comments to public interfaces
+- [x] T027 Run full security audit on password hashing implementation
+- [x] T028 Validate "Duplicate Login" logic (re-login flag) implementation details
 
 ---
 
