@@ -1,50 +1,57 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+SYNC IMPACT REPORT
+Version: 0.0.0 -> 1.0.0
+Modified Principles:
+- Defined: I. Code Quality & Consistency
+- Defined: II. Testing Standards
+- Defined: III. User Experience Consistency
+- Defined: IV. Performance Requirements
+- Defined: V. Governance & Observability
+- Added: System Constraints, Development Workflow
+
+Templates requiring updates:
+- .specify/templates/tasks-template.md: ✅ Updated to enforce mandatory testing.
+- .specify/templates/plan-template.md: ✅ Checked (Compatible).
+- .specify/templates/spec-template.md: ✅ Checked (Compatible).
+
+Follow-up:
+- Verify linting tools in project root.
+-->
+# Login Attendee Server Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Code Quality & Consistency
+Code MUST be readable, idiomatic, and strictly follow the project's linting and formatting rules. Complexity should be minimized; clarity is preferred over cleverness. All code must be reviewed and pass static analysis before merging.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Testing Standards
+A Test-First approach is MANDATORY. No feature is complete without accompanying unit and integration tests. Tests must be deterministic and independent. Red-Green-Refactor cycle SHOULD be followed. Critical paths require 100% test coverage.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. User Experience Consistency
+Interfaces (CLI, API, or GUI) MUST be consistent, predictable, and self-documenting. Error messages MUST be actionable and clear. Do not expose internal state or raw stack traces to end-users.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Performance Requirements
+Performance is a feature. Measurable performance goals (latency, throughput, resource usage) MUST be defined for every feature. Regressions in performance are treated as bugs. Optimize for the 95th percentile.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Governance & Observability
+Semantic Versioning (MAJOR.MINOR.PATCH) is strictly enforced. All systems MUST be observable; structured logging and metrics are required for production readiness. The Constitution supersedes all other documentation.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+## System Constraints
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+Target Platform: win32 (as per current environment) but SHOULD be cross-platform compatible where possible.
+Dependencies: Minimal external dependencies.
+Security: Secure by default; inputs must be validated.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+## Development Workflow
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+1. Spec -> 2. Plan -> 3. Test -> 4. Implement -> 5. Review.
+PRs must link to a Specification or Issue.
+CI/CD pipelines must pass before merge.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+Amendments to this constitution require a Pull Request with explicit rationale and team approval.
+Compliance is mandatory; violations block release.
+Use `.specify/templates/` for operational details.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2025-12-09 | **Last Amended**: 2025-12-09
