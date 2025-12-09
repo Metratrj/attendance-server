@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/metratrj/attendance-server/internal/domain"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/metratrj/attendance-server/internal/domain"
 )
 
 // ConfigRepo implements domain.ConfigRepository for PostgreSQL.
@@ -28,7 +28,8 @@ func (r *ConfigRepo) GetLateCutoffForDate(ctx context.Context, date time.Time) (
 	config := &domain.DailyConfiguration{}
 	// Normalize date to YYYY-MM-DD for accurate comparison with DATE type in DB
 	normalizedDate := date.Format("2006-01-02")
-	query := `SELECT date, late_cutoff_time, created_at FROM daily_configurations WHERE date = $1`
+	// Combine date and time to create a full timestamp that pgx can scan into time.Time
+	query := `SELECT date, date + late_cutoff_time, created_at FROM daily_configurations WHERE date = $1`
 	err := r.db.QueryRow(ctx, query, normalizedDate).Scan(
 		&config.Date,
 		&config.LateCutoffTime,
