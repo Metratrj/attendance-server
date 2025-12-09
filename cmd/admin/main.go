@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/metratrj/attendance-server/internal/config"
@@ -16,13 +17,16 @@ import (
 )
 
 func main() {
-	username := flag.String("username", "", "Username of the student to add")
-	password := flag.String("password", "", "Password for the student")
+	usernameArg := flag.String("username", "", "Username of the student to add")
+	passwordArg := flag.String("password", "", "Password for the student")
 	flag.Parse()
+
+	username := strings.TrimSpace(*usernameArg)
+	password := strings.TrimSpace(*passwordArg)
 
 	logger := slog.New(slog.NewTextHandler(os.Stdout, nil))
 
-	if *username == "" || *password == "" {
+	if username == "" || password == "" {
 		fmt.Println("Usage: admin -username <username> -password <password>")
 		flag.PrintDefaults()
 		os.Exit(1)
@@ -47,7 +51,7 @@ func main() {
 	defer dbPool.Close()
 
 	// Hash Password
-	hashedPassword, err := util.GeneratePasswordHash(*password)
+	hashedPassword, err := util.GeneratePasswordHash(password)
 	if err != nil {
 		logger.Error("Failed to hash password", "error", err)
 		os.Exit(1)
@@ -56,14 +60,14 @@ func main() {
 	// Save Student
 	studentRepo := repository.NewStudentRepo(dbPool.Pool)
 	student := &domain.Student{
-		Username:     *username,
+		Username:     username,
 		PasswordHash: hashedPassword,
 	}
 
 	// Check if user exists
-	existing, err := studentRepo.FindByUsername(ctx, *username)
+	existing, err := studentRepo.FindByUsername(ctx, username)
 	if err == nil && existing != nil {
-		logger.Error("User already exists", "username", *username)
+		logger.Error("User already exists", "username", username)
 		os.Exit(1)
 	} else if err != nil && err != domain.ErrNotFound {
 		logger.Error("Error checking for existing user", "error", err)
@@ -76,5 +80,5 @@ func main() {
 		os.Exit(1)
 	}
 
-	fmt.Printf("Successfully added user: %s\n", *username)
+	fmt.Printf("Successfully added user: %s\n", username)
 }

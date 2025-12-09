@@ -9,6 +9,7 @@ import (
 	v1 "github.com/metratrj/attendance-server/pkg/protocol/v1"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"strings"
 )
 
 // GRPCHandler implements the attendancev1.AttendanceServiceServer interface
@@ -37,7 +38,10 @@ func (h *GRPCHandler) Login(ctx context.Context, req *v1.LoginRequest) (*v1.Logi
 		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
 
-	sessionToken, err := h.authService.Login(ctx, req.GetUsername(), req.GetPassword())
+	// Trim whitespace from username to ensure consistent matching
+	cleanUsername := strings.TrimSpace(req.GetUsername())
+
+	sessionToken, err := h.authService.Login(ctx, cleanUsername, req.GetPassword())
 	if err != nil {
 		h.logger.Error("Authentication failed", "error", err)
 		// Map internal errors to appropriate gRPC status codes
