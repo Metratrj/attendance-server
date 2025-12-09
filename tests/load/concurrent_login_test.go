@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/metratrj/attendance-server/pkg/protocol/v1"
+	"github.com/stretchr/testify/assert"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 )

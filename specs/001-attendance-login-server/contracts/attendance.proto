@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package attendance.v1;
 
+option csharp_namespace = "LoginAttendee";
 option go_package = "github.com/metratrj/attendance-server/pkg/protocol/v1;attendancev1";
 
 // AttendanceService handles authentication and attendance recording.
