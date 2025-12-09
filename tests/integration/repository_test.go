@@ -63,6 +63,17 @@ func TestMain(m *testing.M) {
 	// Here you would typically run clean/migrate for the test database
 	// For brevity, assuming a clean test DB with schema already applied from 001 and 001a.
 
+	student := &domain.Student{
+		ID:           uuid.Nil,
+		Username:     "testuser",
+		PasswordHash: "$argon2id$v=19$m=65536,t=1,p=4$Our6gsMYBuNtVBSmfeltoA$gAL4aK3pcS6+ctc84IWgf/d88IC3wob35LzJCN+2zV4",
+		CreatedAt:    time.Now(),
+		UpdatedAt:    time.Now(),
+	}
+
+	repo := repository.NewStudentRepo(testDB.Pool)
+	err = repo.Save(ctx, student)
+
 	// Run tests
 	code := m.Run()
 
@@ -84,7 +95,7 @@ func TestStudentRepository_SaveAndFindByUsername(t *testing.T) {
 	username := "teststudent"
 	passwordHash := "testpasswordhash" // In real test, use proper hash
 	student := &domain.Student{
-		ID:           uuid.New(),
+		ID:           uuid.Nil,
 		Username:     username,
 		PasswordHash: passwordHash,
 		CreatedAt:    time.Now(),
@@ -113,9 +124,8 @@ func TestAttendanceRepository_SaveAndFindLatest(t *testing.T) {
 	clearDB(t, ctx, testDB.Pool)
 
 	studentRepo := repository.NewStudentRepo(testDB.Pool)
-	studentID := uuid.New()
 	student := &domain.Student{
-		ID:           studentID,
+		ID:           uuid.Nil,
 		Username:     "attendancestudent",
 		PasswordHash: "attendhash",
 		CreatedAt:    time.Now(),
@@ -127,8 +137,8 @@ func TestAttendanceRepository_SaveAndFindLatest(t *testing.T) {
 	attendanceRepo := repository.NewAttendanceRepo(testDB.Pool)
 	loginTime := time.Now()
 	record := &domain.AttendanceRecord{
-		ID:           uuid.New(),
-		StudentID:    studentID,
+		ID:           uuid.Nil,
+		StudentID:    student.ID,
 		LoginTime:    loginTime,
 		Status:       domain.StatusPresent,
 		IsReLogin:    false,
@@ -139,7 +149,7 @@ func TestAttendanceRepository_SaveAndFindLatest(t *testing.T) {
 	err = attendanceRepo.Save(ctx, record)
 	require.NoError(t, err, "Failed to save attendance record")
 
-	foundRecord, err := attendanceRepo.FindLatestByStudentIDForDate(ctx, studentID, loginTime)
+	foundRecord, err := attendanceRepo.FindLatestByStudentIDForDate(ctx, student.ID, loginTime)
 	require.NoError(t, err, "Failed to find latest attendance record")
 	require.NotNil(t, foundRecord)
 	assert.Equal(t, record.ID, foundRecord.ID)
@@ -152,7 +162,7 @@ func TestConfigRepository_GetLateCutoffForDate(t *testing.T) {
 
 	repo := repository.NewConfigRepo(testDB.Pool)
 	testDate := time.Date(2025, time.December, 9, 0, 0, 0, 0, time.UTC)
-	testCutoff := time.Date(0, 0, 0, 8, 30, 0, 0, time.UTC) // 8:30 AM
+	testCutoff := time.Date(1, 1, 01, 8, 30, 0, 0, time.UTC) // 8:30 AM
 
 	// Insert a configuration
 	_, err := testDB.Pool.Exec(ctx,
@@ -166,6 +176,6 @@ func TestConfigRepository_GetLateCutoffForDate(t *testing.T) {
 	assert.Equal(t, testDate.Year(), foundConfig.Date.Year())
 	assert.Equal(t, testDate.Month(), foundConfig.Date.Month())
 	assert.Equal(t, testDate.Day(), foundConfig.Date.Day())
-	assert.Equal(t, testCutoff.Hour(), foundConfig.LateCutoffTime.Hour())
-	assert.Equal(t, testCutoff.Minute(), foundConfig.LateCutoffTime.Minute())
+	assert.Equal(t, testCutoff.In(time.Local).Hour(), foundConfig.LateCutoffTime.In(time.Local).Hour())
+	assert.Equal(t, testCutoff.In(time.Local).Minute(), foundConfig.LateCutoffTime.In(time.Local).Minute())
 }

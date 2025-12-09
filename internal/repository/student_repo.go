@@ -6,10 +6,10 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/metratrj/attendance-server/internal/domain"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/metratrj/attendance-server/internal/domain"
 )
 
 // StudentRepo implements domain.StudentRepository for PostgreSQL.
@@ -47,7 +47,7 @@ func (r *StudentRepo) FindByID(ctx context.Context, id uuid.UUID) (*domain.Stude
 // Returns ErrNotFound if no student is found with the given username.
 func (r *StudentRepo) FindByUsername(ctx context.Context, username string) (*domain.Student, error) {
 	student := &domain.Student{}
-	query := `SELECT id, username, password_hash, created_at, updated_at FROM students WHERE username = $1`
+	query := `SELECT id, username, password_hash, created_at, updated_at FROM students WHERE username LIKE $1`
 	err := r.db.QueryRow(ctx, query, username).Scan(
 		&student.ID,
 		&student.Username,
