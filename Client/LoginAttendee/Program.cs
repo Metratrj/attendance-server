@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using System.Text.Json;
 
@@ -7,7 +8,12 @@ namespace LoginAttendee;
 public class Program
 {
     [STAThread]
-    public static async Task Main(string[] args)
+    public static void Main(string[] args)
+    {
+        OldMain(args).GetAwaiter().GetResult();
+    }
+
+    public static async Task OldMain(string[] args)
     {
         try 
         {

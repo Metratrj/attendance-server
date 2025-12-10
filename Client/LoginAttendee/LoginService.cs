@@ -44,11 +44,7 @@ public class LoginService
 
             var response = await client.LoginAsync(request);
             
-            if (response.Success)
-            {
-                return new Session { Token = response.SessionToken };
-            }
-            return null;
+            return response.Success ? new Session { Token = response.SessionToken } : null;
         }
         catch (Exception ex)
         {

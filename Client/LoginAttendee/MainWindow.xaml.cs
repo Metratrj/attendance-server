@@ -18,29 +18,29 @@ namespace LoginAttendee;
 /// </summary>
 public partial class MainWindow : Window
 {
+    private readonly LoginService _loginService;   
+    
     public MainWindow()
     {
         InitializeComponent();
+        _loginService = new LoginService();
     }
 
-    private void LoginButton_OnClick(object sender, RoutedEventArgs e)
+    private async void LoginButton_OnClick(object sender, RoutedEventArgs e)
     {
-        using var channel = GrpcChannel.ForAddress("http://localhost:50051");
-        var client = new AttendanceService.AttendanceServiceClient(channel);
-        
         try
         {
-            var login_request = new LoginRequest();
-            login_request.Username = "testuser";
-            login_request.Password = "SecurePassword123!";
-            var response = client.Login(login_request);
-            Console.WriteLine($"Response : {response.Success}\t{response.SessionToken}");
+            var session = await _loginService.LoginAsync(new LoginArgs()
+                { Insecure = true, Username = Username.Text, Password = Password.Text, IsHelp = false});
+
+            if (session != null)
+                Console.WriteLine($"Session {session?.Token}");            
+   
             
         }
-        catch (Exception exception)
+        catch (Exception err)
         {
-                Console.WriteLine(exception);
-                throw;
+            Console.WriteLine(err.Message);
         }
     }
 }
