@@ -1,5 +1,4 @@
 <Solution>
   <Project Path="LoginAttendee.Tests/LoginAttendee.Tests.csproj" />
   <Project Path="LoginAttendee/LoginAttendee.csproj" />
-  <Project Path="WpfApp1/WpfApp1.csproj" />
 </Solution>
