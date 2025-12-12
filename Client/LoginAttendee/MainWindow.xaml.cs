@@ -31,7 +31,7 @@ public partial class MainWindow : Window
         try
         {
             var session = await _loginService.LoginAsync(new LoginArgs()
-                { Insecure = true, Username = Username.Text, Password = Password.Text, IsHelp = false});
+                { Insecure = true, Username = Username.Text, Password = Password.Password, IsHelp = false, ServerAddress = "https://localhost:50051"});
 
             if (session != null)
                 Console.WriteLine($"Session {session?.Token}");            
